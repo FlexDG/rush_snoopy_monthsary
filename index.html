@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <!-- Local testing: YouTube won't play the song on the 127.0.0.1 address
+         ("This video is unavailable"), so switch to the equivalent localhost one.
+         Never triggers on a real website address. -->
+    <script>
+        if (location.hostname === "127.0.0.1") location.replace(location.href.replace("//127.0.0.1", "//localhost"));
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rush & Aldrich | Landing Page</title>
+    <meta name="description" content="A little locket, a table of our favorite moments, and a letter.">
+    <meta name="theme-color" content="#F3EBDD">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%238A6F4D' d='M16 28s-11-6.9-11-15a6 6 0 0 1 11-3.3A6 6 0 0 1 27 13c0 8.1-11 15-11 15z'/%3E%3C/svg%3E">
+
+    <!-- Free Google Fonts: Playpen Sans (headings/UI) + Caveat (handwriting) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@400..700&family=Playpen+Sans:wght@400..800&display=swap">
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- Hide animated elements until GSAP takes over; show everything if JS never boots -->
+    <script>
+        document.documentElement.classList.add('js');
+        setTimeout(function () {
+            if (!window.__tableReady) document.documentElement.classList.remove('js');
+        }, 4000);
+    </script>
+
+    <!-- Lets the browser resolve "gsap" / "three" straight from node_modules (no bundler needed) -->
+    <script type="importmap">
+    {
+        "imports": {
+            "gsap": "./node_modules/gsap/index.js",
+            "gsap/": "./node_modules/gsap/",
+            "three": "./node_modules/three/build/three.module.js",
+            "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="js/main.js"></script>
+</head>
+<body>
+
+    <!-- Top-center header -->
+    <header class="topbar">
+        <nav class="pill" aria-label="Sections">
+            <span class="pill__indicator" aria-hidden="true"></span>
+            <a class="pill__link is-active" href="#home" aria-current="true">
+                <svg class="pill__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M4 10.5 12 4l8 6.5V19a1.5 1.5 0 0 1-1.5 1.5H15v-5.5H9v5.5H5.5A1.5 1.5 0 0 1 4 19z" />
+                </svg>
+                <span>Home</span>
+            </a>
+            <a class="pill__link" href="#gallery">
+                <svg class="pill__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3.5" y="3.5" width="7" height="7" rx="1.6" />
+                    <rect x="13.5" y="3.5" width="7" height="7" rx="1.6" />
+                    <rect x="3.5" y="13.5" width="7" height="7" rx="1.6" />
+                    <rect x="13.5" y="13.5" width="7" height="7" rx="1.6" />
+                </svg>
+                <span>Gallery</span>
+            </a>
+            <a class="pill__link" href="#letter">
+                <svg class="pill__icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+                    <path d="m4 7 8 6 8-6" />
+                </svg>
+                <span>Letter</span>
+            </a>
+        </nav>
+    </header>
+
+    <!-- Sound toggle (top-right, stays put). Plays No One Noticed from YouTube, from 1:38 (js/music.js). -->
+    <button class="sound" type="button" aria-pressed="false" aria-label="Play music: No One Noticed by The Marías">
+        <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    </button>
+
+    <main>
+        <!-- Home: the locket -->
+        <section class="home" id="home" aria-labelledby="home-title">
+            <!-- sunset sky (Three.js shader) -->
+            <canvas class="home__sky" aria-hidden="true"></canvas>
+
+            <div class="home__content">
+                <h1 class="home__title" id="home-title">
+                    <span class="home__line"><span>One month down,</span></span>
+                    <span class="home__line home__line--hand"><span>a lifetime of flights ahead</span></span>
+                </h1>
+                <p class="home__sub">
+                    Happy first monthsary, my fave travel buddy! thank you for being my co-pilot!
+                    Here&rsquo;s to more skies together! <span class="home__heart">&#9825;</span>
+                </p>
+                <!-- the bow & arrow dangles from here (drawn in the 3D scene) -->
+                <div class="home__bow" aria-hidden="true"></div>
+            </div>
+
+            <!-- Locket + bow (Three.js). Photos: img/web/locket_1.jpg (left heart), img/web/locket_2.jpg (right heart) -->
+            <canvas class="home__scene" role="img"
+                aria-label="An open gold heart locket with a photo in each half"></canvas>
+        </section>
+
+        <!-- Gallery: the table of photos -->
+        <section class="table" id="gallery" aria-labelledby="gallery-title">
+            <!-- cement wall + window (Three.js shader), painted once -->
+            <canvas class="table__wall" aria-hidden="true"></canvas>
+
+            <div class="table__intro">
+                <p class="eyebrow">
+                    <svg class="eyebrow__heart" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s-11-6.9-11-15a6 6 0 0 1 11-3.3A6 6 0 0 1 27 13c0 8.1-11 15-11 15z"/></svg>
+                    <span>happy monthsary</span>
+                </p>
+                <h2 class="headline" id="gallery-title">
+                    <span class="headline__line"><span>Our little moments,</span></span>
+                    <span class="headline__line"><span>one month at a time</span></span>
+                </h2>
+                <p class="hint">
+                    <span>tap a photo to flip it</span>
+                    <span class="hint__dot" aria-hidden="true">&#10022;</span>
+                    <span>move the little things around</span>
+                </p>
+            </div>
+
+            <!--
+                Photo cards.
+                --dx / --dy / --dr : desktop position (offset from center, px from top) + tilt in degrees
+                --mx / --my / --mr : same, for the phone layout
+                --pos              : which part of the photo stays visible in the frame
+            -->
+            <div class="table__bounds" aria-hidden="true"></div>
+            <div class="table__stage">
+
+                <article class="card card--tape" tabindex="0" role="button" aria-pressed="false"
+                    aria-label="Photo 1, tap to flip"
+                    style="--dx:-480; --dy:500; --dr:-8; --mx:-62; --my:380; --mr:-6; --pos:50% 58%;" data-depth="1.1">
+                    <div class="card__drag"><div class="card__tilt"><div class="card__inner">
+                        <div class="card__face card__face--front">
+                            <span class="card__tape" aria-hidden="true"></span>
+                            <div class="card__photo">
+                                <img src="img/web/hero_1.jpg" alt="The two of us in front of an indoor waterfall under a glass dome" loading="lazy" decoding="async">
+                            </div>
+                            <div class="card__caption">
+                                <div>
+                                    <h3 class="card__title">u changi my heart in a moment ♡</h3>
+                                </div>
+                                <span class="card__chip" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                    Flip
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card__face card__face--back">
+                            <p class="card__no">No. 01</p>
+                            <h4 class="card__back-title">u changi my heart in a moment ♡</h4>
+                            <div class="card__text">
+                                <p>a photo that carries a story only we know. Despite all the uncertainties (not knowing if you'd actually get to meet me and not having much savings back then), u still booked that flight last minute just to see me and get to know me better!!!!!!! 💅🏻💁🏻‍♀️ AND TODAY marks our first month, and it's all because of u had faith bruhhh ♡</p>
+                            </div>
+                            <span class="card__chip card__chip--back" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                Flip back
+                            </span>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="card" tabindex="0" role="button" aria-pressed="false"
+                    aria-label="Photo 2, tap to flip"
+                    style="--dx:-175; --dy:445; --dr:5; --mx:60; --my:610; --mr:5; --pos:64% 50%;" data-depth="0.8">
+                    <div class="card__drag"><div class="card__tilt"><div class="card__inner">
+                        <div class="card__face card__face--front">
+                            <div class="card__photo">
+                                <img src="img/web/hero_2.jpg" alt="A black and white photo of us kissing in front of a curtain" loading="lazy" decoding="async">
+                            </div>
+                            <div class="card__caption">
+                                <div>
+                                    <h3 class="card__title">a perfect photo of our goodbye kiss ♡</h3>
+                                </div>
+                                <span class="card__chip" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                    Flip
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card__face card__face--back">
+                            <p class="card__no">No. 02</p>
+                            <h4 class="card__back-title">a perfect photo of our goodbye kiss ♡</h4>
+                            <div class="card__text">
+                                <p>the moment it finally hit us na uuwi ka na. Sadttt. Meeting n picking u up at the airport makes me happy, but going our separate ways at the same place always makes our hearts cry. :(((</p>
+                            </div>
+                            <span class="card__chip card__chip--back" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                Flip back
+                            </span>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="card" tabindex="0" role="button" aria-pressed="false"
+                    aria-label="Photo 3, tap to flip"
+                    style="--dx:135; --dy:515; --dr:-4; --mx:-58; --my:850; --mr:4; --pos:50% 42%;" data-depth="1.3">
+                    <div class="card__drag"><div class="card__tilt"><div class="card__inner">
+                        <div class="card__face card__face--front">
+                            <div class="card__photo">
+                                <img src="img/web/hero_3.jpg" alt="A mirror selfie in an elevator, holding a compact camera" loading="lazy" decoding="async">
+                            </div>
+                            <div class="card__caption">
+                                <div>
+                                    <h3 class="card__title">one of our fave photos ♡</h3>
+                                </div>
+                                <span class="card__chip" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                    Flip
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card__face card__face--back">
+                            <p class="card__no">No. 03</p>
+                            <h4 class="card__back-title">one of our fave photos ♡</h4>
+                            <span class="card__chip card__chip--back" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                Flip back
+                            </span>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="card card--tape" tabindex="0" role="button" aria-pressed="false"
+                    aria-label="Photo 4, tap to flip"
+                    style="--dx:445; --dy:470; --dr:8; --mx:62; --my:1090; --mr:-5; --pos:50% 62%;" data-depth="0.9">
+                    <div class="card__drag"><div class="card__tilt"><div class="card__inner">
+                        <div class="card__face card__face--front">
+                            <span class="card__tape" aria-hidden="true"></span>
+                            <div class="card__photo">
+                                <img src="img/web/hero_4.jpg" alt="Standing on a balcony at dusk in front of a street lit with red lanterns" loading="lazy" decoding="async">
+                            </div>
+                            <div class="card__caption">
+                                <div>
+                                    <h3 class="card__title">your home, our first destination together ♡</h3>
+                                </div>
+                                <span class="card__chip" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                    Flip
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card__face card__face--back">
+                            <p class="card__no">No. 04</p>
+                            <h4 class="card__back-title">your home, our first destination together ♡</h4>
+                            <div class="card__text">
+                                <p>looking forward to more travels with you!!!</p>
+                            </div>
+                            <span class="card__chip card__chip--back" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                Flip back
+                            </span>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="card" tabindex="0" role="button" aria-pressed="false"
+                    aria-label="Photo 5, tap to flip"
+                    style="--dx:-290; --dy:800; --dr:5; --mx:-60; --my:1330; --mr:-4; --pos:50% 52%;" data-depth="1.2">
+                    <div class="card__drag"><div class="card__tilt"><div class="card__inner">
+                        <div class="card__face card__face--front">
+                            <div class="card__photo">
+                                <img src="img/web/hero_5.jpg" alt="Holding up a sky lantern together on old railway tracks" loading="lazy" decoding="async">
+                            </div>
+                            <div class="card__caption">
+                                <div>
+                                    <h3 class="card__title">OURS DREAMS ♡</h3>
+                                </div>
+                                <span class="card__chip" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                    Flip
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card__face card__face--back">
+                            <p class="card__no">No. 05</p>
+                            <h4 class="card__back-title">OURS DREAMS ♡</h4>
+                            <div class="card__text">
+                                <p>we wrote the dreams we have for ourselves and for us on a lantern, and now the sky knows all about them.</p>
+                                <p>whereve the wind blows that piece of us, I hope we continue to allow each other to grow, both together and separately. 🤙🏻</p>
+                            </div>
+                            <span class="card__chip card__chip--back" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                Flip back
+                            </span>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <article class="card card--tape" tabindex="0" role="button" aria-pressed="false"
+                    aria-label="Photo 6, tap to flip"
+                    style="--dx:245; --dy:815; --dr:-6; --mx:58; --my:1570; --mr:6; --pos:50% 45%;" data-depth="1">
+                    <div class="card__drag"><div class="card__tilt"><div class="card__inner">
+                        <div class="card__face card__face--front">
+                            <span class="card__tape" aria-hidden="true"></span>
+                            <div class="card__photo">
+                                <img src="img/web/hero_6.jpg" alt="A kiss on the cheek at night with city lights behind us" loading="lazy" decoding="async">
+                            </div>
+                            <div class="card__caption">
+                                <div>
+                                    <h3 class="card__title">will always be a yes ♡</h3>
+                                </div>
+                                <span class="card__chip" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                    Flip
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card__face card__face--back">
+                            <p class="card__no">No. 06</p>
+                            <h4 class="card__back-title">will always be a yes ♡</h4>
+                            <div class="card__text">
+                                <p>August, 24, 2026 ang dami mong plano just to ask me to be your other half, but hindi sumangyon ang panahon sayo. People always say, “If a man wanted to he would.” but things don’t always go our way. i witnessed that sayo. Sooooo before checking in, u spontaneously bought macarons and asked me right then. it was the perfect moment kasi unexpected siya.🤙🏻🤙🏻🤙🏻 kinilig pati katabi nating matanda e</p>
+                            </div>
+                            <span class="card__chip card__chip--back" aria-hidden="true">
+                                <svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg>
+                                Flip back
+                            </span>
+                        </div>
+                    </div></div></div>
+                </article>
+
+                <!--
+                    Movable objects.
+                    --w is the object's width in design px (scaled with the layout).
+                -->
+                <div class="object object--peanuts"
+                    style="--dx:-575; --dy:960; --dr:-10; --dw:260; --mx:125; --my:70; --mr:8; --mw:130;" data-depth="1.8">
+                    <div class="object__drag" aria-label="A peanut, drag me or click to spin" role="img">
+                        <div class="object__tilt"><div class="object__body">
+                            <div class="object__visual helmet" data-3d="peanuts"></div>
+                        </div></div>
+                    </div>
+                </div>
+
+                <div class="object object--vandal"
+                    style="--dx:545; --dy:250; --dr:-24; --dw:360; --mx:40; --my:1880; --mr:-14; --mw:270;" data-depth="1.6">
+                    <div class="object__drag" aria-label="Evori Dreamwings Vandal, drag me or click to inspect" role="img">
+                        <div class="object__tilt"><div class="object__body">
+                            <!-- Evori Dreamwings Vandal render (Riot Games), hotlinked from the community valorant-api.com CDN -->
+                            <img class="object__visual" src="https://media.valorant-api.com/weaponskinchromas/1bf0d77f-4e94-9dc0-7a7a-fb8430b569d3/fullrender.png"
+                                alt="" draggable="false" decoding="async" onerror="this.closest('.object').remove()">
+                        </div></div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+        <!-- Letter: a travel flat-lay on the wooden table. The letter itself is tucked inside the passport. -->
+        <section class="letter" id="letter" aria-labelledby="letter-title">
+
+            <div class="letter__intro">
+                <p class="eyebrow">
+                    <svg class="eyebrow__heart" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28s-11-6.9-11-15a6 6 0 0 1 11-3.3A6 6 0 0 1 27 13c0 8.1-11 15-11 15z"/></svg>
+                    <span>now boarding</span>
+                </p>
+                <h2 class="headline" id="letter-title">
+                    <span class="headline__line"><span>A little letter,</span></span>
+                    <span class="headline__line"><span>stamped with love</span></span>
+                </h2>
+                <p class="hint">
+                    <span>tap the passport to open it</span>
+                    <span class="hint__dot" aria-hidden="true">&#10022;</span>
+                    <span>your letter&rsquo;s tucked inside</span>
+                </p>
+            </div>
+
+            <div class="letter__stage">
+
+                <!-- Bottom left: peonies in a glass vase -->
+                <div class="letter__item letter__peony">
+                    <img src="img/peony-vase.svg" alt="Pink peonies in a clear glass vase" width="396" height="548" loading="lazy" decoding="async" draggable="false">
+                </div>
+
+                <!-- Bottom right: our photostrip -->
+                <div class="letter__item letter__strip">
+                    <img src="img/web/photostrip.webp" alt="A photo booth strip of four photos, signed Rush and Aldrich, 09.24.26" width="632" height="1688" loading="lazy" decoding="async" draggable="false">
+                </div>
+
+                <!-- STARLUX-style boarding pass, tucked diagonally under the passport -->
+                <div class="letter__item letter__pass">
+                    <!-- STARLUX mark, redrawn: two swooshes + the sparkle, and the wordmark -->
+                    <svg class="bpass__defs" aria-hidden="true" focusable="false">
+                        <symbol id="sx-emblem" viewBox="0 0 92 74">
+                            <path fill="#98694C" d="M4.7 36.5 35 6q6-6 14-6h24.6L43 30.5q-6 6-14 6z"/>
+                            <path fill="#86754D" d="M0 73.2q6-.7 10-4.7l28.5-28q4-3.7 9.5-3.7h21.7L40.5 67q-5 6.2-13.5 6.2z"/>
+                            <path fill="#98694C" d="M91.4 18l-11.9.9 3.8 5-5-3.8-.9 13.4-.9-13.4-5 3.8 3.8-5-11.9-.9 11.9-.9-3.8-5 5 3.8.9-13.3.9 13.3 5-3.8-3.8 5z"/>
+                        </symbol>
+                        <symbol id="sx-wordmark" viewBox="0 -1 224 32">
+                            <g fill="none" stroke="currentColor" stroke-width="5.4" stroke-miterlimit="10">
+                                <path d="M29 5.5C27 3.5 24 2.5 20 2.5h-9C6 2.5 2.5 5.3 2.5 9s3.5 6 8.5 6h8c5 0 8.5 2.3 8.5 6s-3.5 6.5-8.5 6.5h-9c-4 0-7-1-9-3"/>
+                                <path d="M34 2.7h26M47 2.7V30"/>
+                                <path d="m64.5 30.5 16-25.5 16 25.5"/>
+                                <path d="M103.5 30V2.7H118c5.5 0 9 3.3 9 7.8s-3.5 8-9 8h-14.5m12.5 0 12 11.5"/>
+                                <path d="M135.5 0v27.3H155"/>
+                                <path d="M161.5 0v18c0 6 4 9.3 9.5 9.3h5c5.5 0 9.5-3.3 9.5-9.3V0"/>
+                                <path d="m193 0 29 30m0-30-29 30"/>
+                            </g>
+                        </symbol>
+                    </svg>
+
+                    <div class="bpass" role="img" aria-label="STARLUX boarding pass for Rush and Aldrich, flight JX 924 from Manila to Forever, seats 1A and 1B">
+                        <div class="bpass__main">
+                            <div class="bpass__head">
+                                <span class="bpass__logo">
+                                    <svg class="bpass__emblem"><use href="#sx-emblem"/></svg>
+                                    <svg class="bpass__wordmark"><use href="#sx-wordmark"/></svg>
+                                </span>
+                                <span class="bpass__doc"><span lang="zh-Hant">登機證</span> Boarding Pass</span>
+                            </div>
+                            <div class="bpass__body">
+                                <svg class="bpass__barcode bpass__barcode--side" data-barcode="RUSHALDRICHJX0924" viewBox="0 0 26 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+                                <div class="bpass__content">
+                                    <div class="bpass__top">
+                                        <div>
+                                            <span class="bpass__label">Passenger <span lang="zh-Hant">旅客</span></span>
+                                            <span class="bpass__value">RUSH &amp; ALDRICH</span>
+                                        </div>
+                                        <span class="bpass__zone" aria-hidden="true">1</span>
+                                    </div>
+                                    <div class="bpass__flight">
+                                        <span class="bpass__number">JX0924</span>
+                                        <span class="bpass__route">MNL <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15.5v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V8.5l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg> FVR</span>
+                                    </div>
+                                    <div class="bpass__box">
+                                        <div><span class="bpass__label">Gate</span><span class="bpass__big bpass__heart">&#9829;</span></div>
+                                        <div><span class="bpass__label">Boarding</span><span class="bpass__big">09:24</span></div>
+                                        <div><span class="bpass__label">Date</span><span class="bpass__big bpass__big--sm">24SEP</span></div>
+                                    </div>
+                                    <p class="bpass__note">Manila &rarr; Forever &middot; gate closes 20 min before departure</p>
+                                </div>
+                            </div>
+                            <!-- a little dotted flight path, like the doodles on the real pass -->
+                            <svg class="bpass__doodle" viewBox="0 0 120 60" aria-hidden="true">
+                                <path d="M4 52C30 50 40 18 70 20s30 22 44 4" fill="none" stroke="#D2AC55" stroke-width="1.6" stroke-dasharray="1 4" stroke-linecap="round"/>
+                                <path d="M112 12.5c-1.4-2.4-5-1.6-5 1.2 0 2.6 5 5.3 5 5.3s5-2.7 5-5.3c0-2.8-3.6-3.6-5-1.2z" fill="#D2AC55"/>
+                            </svg>
+                        </div>
+                        <div class="bpass__stub">
+                            <div class="bpass__head bpass__head--stub">
+                                <svg class="bpass__emblem"><use href="#sx-emblem"/></svg>
+                                <span class="bpass__stub-flight">JX0924</span>
+                            </div>
+                            <div class="bpass__stub-body">
+                                <div><span class="bpass__label">Passenger</span><span class="bpass__value bpass__value--sm">RUSH &amp; ALDRICH</span></div>
+                                <div><span class="bpass__label">From / To</span><span class="bpass__value bpass__value--sm">MNL &rarr; FVR</span></div>
+                                <div class="bpass__box bpass__box--seat">
+                                    <div><span class="bpass__label">Seat</span><span class="bpass__big">1A &middot; 1B</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Center: the passport. Tap the cover to open it; the letter is tucked inside. -->
+                <div class="letter__item letter__passport">
+                    <div class="passport">
+                        <div class="passport__book">
+
+                            <!-- Right-hand page (under the cover): visa page with the tucked letter -->
+                            <div class="passport__page passport__page--visa">
+                              <div class="passport__paper">
+                                <span class="passport__micro" aria-hidden="true">PILIPINAS &middot; PASAPORTE</span>
+                                <span class="passport__pageno" aria-hidden="true">24</span>
+                                <span class="stamp stamp--round" aria-hidden="true">
+                                    <span>ARRIVED</span><strong>MNL</strong><span>24 SEP 2026</span>
+                                </span>
+                                <span class="stamp stamp--rect" aria-hidden="true">
+                                    <strong>ADMITTED</strong><span>for a lifetime</span>
+                                </span>
+                                <button class="passport__letter" type="button" aria-controls="letter-reader" tabindex="-1">
+                                    <span class="passport__letter-flap" aria-hidden="true"></span>
+                                    <span class="passport__letter-label">for you &#9825;</span>
+                                    <span class="visually-hidden">Read the letter</span>
+                                </button>
+                              </div>
+                            </div>
+
+                            <!-- The cover: front is the maroon passport, back is the data page -->
+                            <div class="passport__cover" role="button" tabindex="0" aria-expanded="false" aria-controls="letter-reader" aria-label="Philippine passport. Tap to open it and read the letter">
+                                <div class="passport__face passport__face--front">
+                                    <svg class="passport__art" viewBox="0 0 300 426" aria-hidden="true">
+                                        <defs>
+                                            <linearGradient id="foil" x1="0" y1="0" x2="1" y2="1">
+                                                <stop offset="0" stop-color="#F3DFA8"/>
+                                                <stop offset="0.35" stop-color="#D2AE62"/>
+                                                <stop offset="0.6" stop-color="#E9CD8B"/>
+                                                <stop offset="1" stop-color="#A9823F"/>
+                                            </linearGradient>
+                                            <clipPath id="shieldClip"><path d="M104 150h92v64c0 30-22 48-46 58-24-10-46-28-46-58z"/></clipPath>
+                                        </defs>
+                                        <g fill="url(#foil)" stroke="url(#foil)">
+                                            <text x="150" y="82" text-anchor="middle" class="passport__word" stroke="none">PILIPINAS</text>
+
+                                            <!-- Coat of arms, simplified -->
+                                            <g stroke-width="2.2" fill="none" stroke-linejoin="round">
+                                                <path d="M104 150h92v64c0 30-22 48-46 58-24-10-46-28-46-58z"/>
+                                                <path d="M104 178h92"/>
+                                                <path d="M150 178v94"/>
+                                            </g>
+                                            <g clip-path="url(#shieldClip)" stroke-width="1" fill="none" opacity="0.8">
+                                                <!-- heraldic hatching: blue (horizontal) left, red (vertical) right -->
+                                                <path d="M104 186h46M104 192h46M104 198h46M104 204h46M104 210h46M104 216h46M104 222h46M104 228h46M104 234h46M104 240h46M104 246h46M104 252h46M104 258h46M104 264h46"/>
+                                                <path d="M156 178v96M162 178v96M168 178v96M174 178v96M180 178v96M186 178v96M192 178v96"/>
+                                            </g>
+                                            <g stroke="none">
+                                                <path d="m122 158 1.9 4 4.4.5-3.2 3 .8 4.4-3.9-2.1-3.9 2.1.8-4.4-3.2-3 4.4-.5z"/>
+                                                <path d="m150 156 1.9 4 4.4.5-3.2 3 .8 4.4-3.9-2.1-3.9 2.1.8-4.4-3.2-3 4.4-.5z"/>
+                                                <path d="m178 158 1.9 4 4.4.5-3.2 3 .8 4.4-3.9-2.1-3.9 2.1.8-4.4-3.2-3 4.4-.5z"/>
+                                            </g>
+                                            <!-- sun escutcheon -->
+                                            <ellipse cx="150" cy="212" rx="21" ry="25" fill="#7A1F2B" stroke-width="2"/>
+                                            <circle cx="150" cy="212" r="7" stroke="none"/>
+                                            <g stroke-width="2.4" stroke-linecap="round">
+                                                <path d="M150 198v-6M150 226v6M136 212h-6M164 212h6M140 202l-4-4M160 222l4 4M160 202l4-4M140 222l-4 4"/>
+                                            </g>
+                                            <!-- scroll -->
+                                            <path d="M96 284c10-6 20 4 54 4s44-10 54-4l-6 12c-8-4-18 4-48 4s-40-8-48-4z" stroke-width="1.6" fill="none"/>
+
+                                            <text x="150" y="340" text-anchor="middle" class="passport__word" stroke="none">PASAPORTE</text>
+
+                                            <!-- ePassport chip symbol -->
+                                            <g fill="none" stroke-width="2.2" transform="translate(150 384)">
+                                                <rect x="-17" y="-11" width="34" height="22" rx="2"/>
+                                                <circle r="6"/>
+                                                <path d="M-17 -6h34M-17 6h34"/>
+                                            </g>
+                                        </g>
+                                    </svg>
+                                </div>
+
+                                <div class="passport__face passport__face--data">
+                                  <div class="passport__paper">
+                                    <p class="passport__data-head"><span>REPUBLIKA NG PILIPINAS</span><span>PASAPORTE</span></p>
+                                    <div class="passport__data">
+                                        <div class="passport__photo"><img src="img/web/hero_6.jpg" alt="" loading="lazy" decoding="async" draggable="false"></div>
+                                        <dl class="passport__fields">
+                                            <div><dt>Uri / Type</dt><dd>P</dd></div>
+                                            <div><dt>Kodigo / Code</dt><dd>PHL</dd></div>
+                                            <div class="is-wide"><dt>Pangalan / Name</dt><dd>RUSH &amp; ALDRICH</dd></div>
+                                            <div class="is-wide"><dt>Nasyonalidad / Nationality</dt><dd>FILIPINO</dd></div>
+                                            <div class="is-wide"><dt>Petsa ng pagkakaloob / Date of issue</dt><dd>24 SEP 2026</dd></div>
+                                            <div class="is-wide"><dt>Bisa hanggang / Valid until</dt><dd>FOREVER</dd></div>
+                                        </dl>
+                                    </div>
+                                    <p class="passport__mrz" aria-hidden="true">P&lt;PHLRUSH&lt;&lt;ALDRICH&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;<br>P09232026&lt;PHL&lt;&lt;FOREVER&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;&lt;</p>
+                                  </div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <!--
+        The letter, opened out of the passport. It's written on a visa page.
+        (Placeholder text for now: swap in the real letter here.)
+    -->
+    <div class="reader" id="letter-reader" role="dialog" aria-modal="true" aria-labelledby="reader-title" hidden>
+        <div class="reader__backdrop"></div>
+        <div class="reader__scroll">
+            <article class="visa">
+                <header class="visa__head" aria-hidden="true">
+                    <span>REPUBLIKA NG PILIPINAS</span>
+                    <span>MGA PAGPAPATUNAY &middot; ENDORSEMENTS</span>
+                    <span>24</span>
+                </header>
+
+                <span class="stamp stamp--round visa__stamp visa__stamp--a" aria-hidden="true">
+                    <span>ARRIVED</span><strong>MNL</strong><span>24 SEP 2026</span>
+                </span>
+                <span class="stamp stamp--rect visa__stamp visa__stamp--b" aria-hidden="true">
+                    <strong>ADMITTED</strong><span>for a lifetime</span>
+                </span>
+
+                <p class="visa__label">a letter for you</p>
+                <h2 class="visa__title" id="reader-title">Dear Aldrich,</h2>
+                <div class="visa__body">
+                    <p>a month ago u asked me to be your co-pilot, and since then, it has been the smoothest flight!!!! A FLIGHT I NEVER WANT TO LAND!!!! AND out of all the arrivals and departures I've encountered, you're my favorite arrival. 🙂‍↔️ Thank you for your patience and for turning my blues into yellows. I can't wait for all the places we'll visit together!!!! Happy first monthsary, my snoopy. ♡</p>
+                </div>
+                <p class="visa__sign">Love,<br>Rush</p>
+            </article>
+        </div>
+        <button class="reader__close" type="button" aria-label="Close the letter">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+    </div>
+
+    <!-- Soft window light and leaf shadows falling across the letter desk (Three.js shader) -->
+    <canvas class="sunlight" aria-hidden="true"></canvas>
+
+</body>
+</html>

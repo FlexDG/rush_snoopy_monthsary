@@ -1,0 +1,5 @@
+{
+    // Open Live Server on "localhost" instead of "127.0.0.1": YouTube refuses to
+    // play the background song on the 127.0.0.1 address ("This video is unavailable").
+    "liveServer.settings.host": "localhost"
+}

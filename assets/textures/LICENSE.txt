@@ -1,0 +1,11 @@
+wood-white-maple-2k.jpg
+-----------------------
+"White Maple Veneer" (diffuse map, 2K) by Poly Haven
+https://polyhaven.com/a/white_maple_veneer
+License: CC0 1.0 Universal (public domain) - free for any use, no attribution required.
+
+plaster-white-diff-1k.jpg, plaster-white-nor-1k.jpg
+---------------------------------------------------
+"White Plaster 02" (diffuse + OpenGL normal map, 1K) by Poly Haven
+https://polyhaven.com/a/white_plaster_02
+License: CC0 1.0 Universal (public domain) - free for any use, no attribution required.

@@ -1,0 +1,1891 @@
+/* ==========================================================================
+   Tokens
+   ========================================================================== */
+
+:root {
+    /* Night palette */
+    --midnight: #0B0F16;
+    --deep-night: #1C2330;
+    --champagne: #C9A96E;
+    --ivory: #F3EBDD;
+    --bronze: #8A6F4D;
+
+    /* Warm minimal palette */
+    --paper: #F7F4EF;
+    --stone: #B9ADA1;
+    --taupe: #8D8275;
+    --cocoa: #5B463A;
+    --ink: #1A1A1A;
+
+    /* Travel props: passport maroon, STARLUX copper / olive / charcoal + panel gold */
+    --maroon: #6A1A25;
+    --maroon-deep: #4E111B;
+    --sx-copper: #98694C;
+    --sx-olive: #86754D;
+    --sx-ink: #41464B;
+    --sx-gold: #D2AC55;
+    --sx-mute: #8E9094;
+    --sx-paper: #F4F2EE;
+
+    --font-display: "Playpen Sans", "Trebuchet MS", system-ui, sans-serif;
+    --font-hand: "Caveat", "Segoe Print", cursive;
+
+    /*
+       --u is the layout unit. Every position/size on the table is written in
+       "design px" and multiplied by --u, so the whole scene scales with the
+       viewport. Desktop layout is designed at ~1280px wide.
+    */
+    --u: clamp(0.56px, (100vw - 40px) / 1240, 1.15px);
+    --stage-h: 1230;
+    --card-fs: 16;          /* card font-size in design px; everything inside a card is in em */
+
+    --shadow-card:
+        0 0.37em 0.95em rgba(81, 58, 19, 0.2),
+        0 1px 4px rgba(36, 22, 7, 0.13);
+    --shadow-card-lifted:
+        0 1.6em 2.6em rgba(60, 40, 14, 0.26),
+        0 0.4em 0.8em rgba(36, 22, 7, 0.14);
+
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Phone / small tablet layout: a zig-zag pile of bigger cards */
+@media (max-width: 820px) {
+    :root {
+        --u: clamp(0.72px, 100vw / 375, 1.45px);
+        --stage-h: 2060;
+        --card-fs: 14.2;
+    }
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--font-display);
+    color: var(--deep-night);
+    background-color: #EDE4D6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+img {
+    display: block;
+    max-width: 100%;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+    margin: 0;
+}
+
+:focus-visible {
+    outline: 2px solid var(--bronze);
+    outline-offset: 4px;
+}
+
+/* ==========================================================================
+   Top-center header pill
+   ========================================================================== */
+
+.topbar {
+    position: fixed;
+    top: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+}
+
+.pill {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    padding: 5px;
+    border-radius: 999px;
+    background: rgba(247, 244, 239, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    box-shadow:
+        0 10px 30px rgba(60, 40, 14, 0.14),
+        0 1px 2px rgba(36, 22, 7, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.pill__indicator {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    left: 0;
+    width: 0;
+    border-radius: 999px;
+    background: var(--deep-night);
+    box-shadow: 0 4px 12px rgba(11, 15, 22, 0.25);
+}
+
+.pill__link {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 18px 9px 14px;
+    border-radius: 999px;
+    color: var(--deep-night);
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.35s var(--ease-out);
+}
+
+.pill__link.is-active {
+    color: var(--ivory);
+}
+
+/* Before JS positions the indicator, fall back to a plain background */
+html:not(.pill-ready) .pill__link.is-active {
+    background: var(--deep-night);
+}
+
+.pill__icon {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.pill__link.is-active .pill__icon {
+    stroke: var(--champagne);
+}
+
+.pill__link:not(.is-active):hover {
+    color: var(--bronze);
+}
+
+/* The YouTube player behind the sound button: present, but out of sight */
+.bgm {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Very narrow phones: labels only, so the nav fits beside the sound button */
+@media (max-width: 400px) {
+    .pill__icon {
+        display: none;
+    }
+}
+
+/* Sound toggle: top-right, always on screen */
+.sound {
+    position: fixed;
+    top: 18px;
+    right: 18px;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    width: 50px;
+    height: 50px;
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    color: var(--deep-night);
+    background: rgba(247, 244, 239, 0.92);
+    box-shadow:
+        0 10px 30px rgba(60, 40, 14, 0.14),
+        0 1px 2px rgba(36, 22, 7, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.3s var(--ease-out), background-color 0.3s;
+}
+
+.sound:hover {
+    transform: scale(1.06);
+}
+
+.sound.is-playing {
+    color: var(--champagne);
+    background: rgba(28, 35, 48, 0.88);
+}
+
+/* soft pulse ring until the first tap, so it's clear there's music */
+.sound.is-hinting::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border-radius: 50%;
+    border: 2px solid var(--champagne);
+    animation: sound-hint 2.2s ease-out infinite;
+    pointer-events: none;
+}
+
+@keyframes sound-hint {
+    from { transform: scale(1); opacity: 0.8; }
+    to { transform: scale(1.55); opacity: 0; }
+}
+
+.sound__bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 16px;
+}
+
+.sound__bars i {
+    width: 3px;
+    height: 4px;
+    border-radius: 2px;
+    background: currentColor;
+}
+
+.sound.is-playing .sound__bars i {
+    animation: sound-eq 0.9s ease-in-out infinite alternate;
+}
+
+.sound.is-playing .sound__bars i:nth-child(2) { animation-delay: -0.3s; }
+.sound.is-playing .sound__bars i:nth-child(3) { animation-delay: -0.6s; }
+.sound.is-playing .sound__bars i:nth-child(4) { animation-delay: -0.15s; }
+
+@keyframes sound-eq {
+    from { height: 4px; }
+    to { height: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sound.is-hinting::after,
+    .sound.is-playing .sound__bars i {
+        animation: none;
+    }
+
+    .sound.is-playing .sound__bars i {
+        height: 12px;
+    }
+}
+
+@media (max-width: 520px) {
+    /* center the nav in the space left of the sound button */
+    .topbar {
+        top: 12px;
+        left: 10px;
+        right: 60px;
+        display: flex;
+        justify-content: center;
+        transform: none;
+    }
+
+    .sound {
+        top: 12px;
+        right: 10px;
+        width: 44px;
+        height: 44px;
+    }
+
+    .pill__link {
+        gap: 6px;
+        padding: 8px 12px 8px 10px;
+        font-size: 14px;
+    }
+
+    .pill__icon {
+        width: 17px;
+        height: 17px;
+    }
+}
+
+/* ==========================================================================
+   Home (the locket)
+   ========================================================================== */
+
+.home {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    min-height: 620px;
+    overflow: hidden;
+    /* same sunset as the sky shader, shown until it loads */
+    background: linear-gradient(180deg, #3F4659 0%, #6E6B78 22%, #A99686 44%, #D9B98E 64%, #EFD3AA 82%, #F7E7CD 100%);
+    isolation: isolate;
+}
+
+.home__sky,
+.home__scene {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.home__sky.is-ready,
+.home__scene.is-ready {
+    opacity: 1;
+}
+
+.home__sky {
+    z-index: 0;
+}
+
+/* The locket & bow float above the text */
+.home__scene {
+    z-index: 2;
+    pointer-events: none;
+}
+
+.home__content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    height: 100%;
+    /* padding-top is the space the hanging locket gets */
+    padding: clamp(230px, 41svh, 420px) 16px 0;
+    text-align: center;
+}
+
+.home__title {
+    max-width: 100%;
+    font-weight: 700;
+    font-size: clamp(2rem, min(6.4vw, 8.4svh), 5.6rem);
+    text-wrap: balance;
+    line-height: 1;
+    letter-spacing: -0.025em;
+    color: var(--deep-night);
+    /* faint light halo so the dark type holds up over the clouds */
+    filter: drop-shadow(0 0 22px rgba(247, 235, 221, 0.4));
+}
+
+.home__line {
+    display: block;
+    overflow: hidden;
+    /* side padding keeps Caveat's slanted overhangs from being clipped */
+    padding: 0 0.3em 0.06em;
+}
+
+.home__line > span {
+    display: block;
+}
+
+.home__line--hand {
+    margin-top: -0.14em;
+    padding-bottom: 0.12em;
+}
+
+.home__line--hand > span {
+    /* background-clip: text only paints inside the box, so widen the box to
+       cover Caveat's slanted overhangs (e.g. the "d" in "ahead") without
+       moving the text */
+    padding: 0 0.3em;
+    margin: 0 -0.3em;
+    font-family: var(--font-hand);
+    font-size: 1.18em;
+    line-height: 1.02;
+    text-wrap: balance;
+    letter-spacing: 0;
+    background: linear-gradient(95deg, #4A3A2F 10%, var(--deep-night) 55%, #4A3A2F 95%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.home__sub {
+    max-width: 34rem;
+    margin-top: clamp(10px, 1.8svh, 22px);
+    font-size: clamp(15px, 1.15vw, 18px);
+    font-weight: 500;
+    line-height: 1.6;
+    color: #33291F;
+    text-shadow: 0 1px 14px rgba(247, 235, 221, 0.5);
+}
+
+.home__heart {
+    color: #6B5238;
+}
+
+.home__bow {
+    flex: none;
+    width: 1px;
+    height: clamp(120px, 19svh, 190px);
+    margin-top: clamp(10px, 1.6svh, 18px);
+}
+
+/* ==========================================================================
+   Gallery (photos on the cement wall)
+   ========================================================================== */
+
+.table {
+    position: relative;
+    height: calc(var(--stage-h) * var(--u));
+    min-height: 100vh;
+    overflow: hidden;
+    overflow: clip;
+    background: #ECE3D5;
+}
+
+/* Wall painted once at the full height of the gallery (scrolls with the page) */
+.table__wall {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 1.2s ease;
+}
+
+.table__wall.is-ready {
+    opacity: 1;
+}
+
+.table__intro {
+    position: absolute;
+    top: calc(150 * var(--u));
+    left: 50%;
+    width: min(92vw, calc(900 * var(--u)));
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: calc(28 * var(--u));
+    color: var(--bronze);
+    letter-spacing: 0.01em;
+}
+
+.eyebrow__heart {
+    width: 0.8em;
+    height: 0.8em;
+    fill: var(--champagne);
+}
+
+.headline {
+    margin-top: calc(10 * var(--u));
+    font-weight: 700;
+    font-size: calc(64 * var(--u));
+    line-height: 1.12;
+    letter-spacing: -0.01em;
+}
+
+.headline__line {
+    display: block;
+    overflow: hidden;
+    padding: 0 0.1em 0.08em;
+}
+
+.headline__line > span {
+    display: block;
+    background: linear-gradient(100deg, var(--deep-night) 15%, var(--cocoa) 55%, var(--bronze) 90%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.hint {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 0.2em 0.55em;
+    margin-top: calc(18 * var(--u));
+    font-family: var(--font-hand);
+    font-weight: 600;
+    font-size: calc(23 * var(--u));
+    color: var(--taupe);
+}
+
+.hint__dot {
+    font-size: 0.7em;
+    color: var(--champagne);
+}
+
+@media (max-width: 820px) {
+    .table__intro {
+        top: calc(150 * var(--u));
+    }
+
+    .eyebrow {
+        font-size: calc(24 * var(--u));
+    }
+
+    .headline {
+        font-size: calc(31 * var(--u));
+    }
+
+    .hint {
+        font-size: calc(19 * var(--u));
+        margin-top: calc(12 * var(--u));
+    }
+}
+
+.table__stage {
+    position: absolute;
+    inset: 0;
+}
+
+/* Drag limits: a bit wider than the table so things can hang off the edges */
+.table__bounds {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(-130 * var(--u));
+    right: calc(-130 * var(--u));
+    pointer-events: none;
+    visibility: hidden;
+}
+
+/* ==========================================================================
+   Photo cards (instant-film frames)
+   ========================================================================== */
+
+.card {
+    --x: var(--dx);
+    --y: var(--dy);
+    --r: var(--dr);
+
+    position: absolute;
+    left: calc(50% + var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: 15.5em;
+    margin-left: -7.75em;
+    font-size: calc(var(--card-fs) * var(--u));
+    z-index: 2;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+}
+
+@media (max-width: 820px) {
+    .card {
+        --x: var(--mx);
+        --y: var(--my);
+        --r: var(--mr);
+    }
+}
+
+.card:focus-visible .card__face {
+    outline: 2px solid var(--bronze);
+    outline-offset: 3px;
+}
+
+.card__tilt {
+    transform: rotate(calc(var(--r) * 1deg));
+    perspective: 90em;
+}
+
+.card__inner {
+    position: relative;
+    transform-style: preserve-3d;
+}
+
+.card__face {
+    border-radius: 0.2em;
+    background: var(--paper);
+    box-shadow: var(--shadow-card);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    transition: box-shadow 0.45s var(--ease-out);
+}
+
+.card.is-lifted .card__face {
+    box-shadow: var(--shadow-card-lifted);
+}
+
+.card__face--front {
+    position: relative;
+    padding: 0.75em 0.75em 0.6em;
+    /* faint paper fibre */
+    background-image:
+        radial-gradient(120% 90% at 30% 10%, rgba(255, 255, 255, 0.7), transparent 60%),
+        linear-gradient(180deg, var(--paper), #F2EDE4);
+}
+
+.card__photo {
+    position: relative;
+    aspect-ratio: 224 / 250;
+    overflow: hidden;
+    background: var(--stone);
+    border-radius: 0.08em;
+}
+
+.card__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: var(--pos, 50% 50%);
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+}
+
+/* glossy instant-film sheen + inner edge */
+.card__photo::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(125deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 38%),
+        radial-gradient(140% 100% at 50% 50%, transparent 62%, rgba(20, 12, 4, 0.18));
+    box-shadow: inset 0 0 0 1px rgba(26, 26, 26, 0.08);
+    pointer-events: none;
+}
+
+.card__caption {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 0.5em;
+    padding: 0.5em 0.15em 0.05em;
+    min-height: 3.4em;
+}
+
+/* front caption: the header, up to two lines */
+.card__title {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.2em;
+    line-height: 1.05;
+    color: var(--cocoa);
+}
+
+.card__chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    padding: 0.35em 0.7em 0.35em 0.55em;
+    border-radius: 99em;
+    border: 1px solid rgba(185, 173, 161, 0.7);
+    font-size: 0.7em;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--deep-night);
+    background: rgba(255, 255, 255, 0.55);
+    transition: background-color 0.3s, border-color 0.3s;
+}
+
+.card__chip svg {
+    width: 1.15em;
+    height: 1.15em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.card:hover .card__chip {
+    background: var(--ivory);
+    border-color: var(--champagne);
+}
+
+/* washi tape */
+.card__tape {
+    position: absolute;
+    top: -0.85em;
+    left: 50%;
+    width: 5.6em;
+    height: 1.7em;
+    margin-left: -2.8em;
+    transform: rotate(-4deg);
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0 0.3em, transparent 0.3em 0.6em),
+        rgba(201, 169, 110, 0.62);
+    box-shadow: 0 1px 2px rgba(60, 40, 14, 0.15);
+    -webkit-mask: linear-gradient(90deg, transparent 0, #000 0.12em calc(100% - 0.12em), transparent 100%);
+    mask: linear-gradient(90deg, transparent 0, #000 0.12em calc(100% - 0.12em), transparent 100%);
+    z-index: 2;
+}
+
+.card:nth-of-type(4) .card__tape {
+    transform: rotate(6deg);
+    left: 30%;
+}
+
+.card:nth-of-type(6) .card__tape {
+    transform: rotate(-9deg);
+    left: 68%;
+    background:
+        repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.16) 0 0.3em, transparent 0.3em 0.6em),
+        rgba(28, 35, 48, 0.55);
+}
+
+/* Back of the card: a little ruled note */
+.card__face--back {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 1.2em 1.25em 1em;
+    transform: rotateY(180deg);
+    background-color: var(--ivory);
+    background-image: radial-gradient(120% 80% at 80% 0%, rgba(255, 255, 255, 0.55), transparent 60%);
+}
+
+.card__no {
+    font-size: 0.66em;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--bronze);
+}
+
+.card__back-title {
+    flex: none;
+    margin: 0.25em 0 0;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.6em;
+    line-height: 1.02;
+    color: var(--deep-night);
+}
+
+/* The message: fills the space between the header and the button, and
+   scrolls when it's longer than the card. The ruled lines scroll with it. */
+.card__text {
+    --rule: 1.3em;
+    flex: 1 1 auto;
+    min-height: 0;
+    margin-top: 0.2em;
+    padding-right: 0.45em;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-family: var(--font-hand);
+    font-weight: 500;
+    font-size: 1.2em;
+    line-height: var(--rule);
+    color: var(--cocoa);
+    background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--rule) - 1px),
+        rgba(201, 169, 110, 0.3) calc(var(--rule) - 1px) var(--rule)
+    );
+    background-attachment: local;
+    /* slim bronze scrollbar */
+    scrollbar-width: thin;
+    scrollbar-color: rgba(138, 111, 77, 0.6) rgba(201, 169, 110, 0.18);
+}
+
+.card__text p + p {
+    margin-top: var(--rule);
+}
+
+.card__text::-webkit-scrollbar {
+    width: 0.3em;
+}
+
+.card__text::-webkit-scrollbar-track {
+    border-radius: 99em;
+    background: rgba(201, 169, 110, 0.18);
+}
+
+.card__text::-webkit-scrollbar-thumb {
+    border-radius: 99em;
+    background: rgba(138, 111, 77, 0.6);
+}
+
+.card__chip--back {
+    align-self: flex-end;
+    flex: none;
+    margin-top: auto;
+}
+
+.card__text + .card__chip--back {
+    margin-top: 0.6em;
+}
+
+/* ==========================================================================
+   Movable objects
+   ========================================================================== */
+
+.object {
+    --x: var(--dx);
+    --y: var(--dy);
+    --r: var(--dr);
+    --w: var(--dw);
+
+    position: absolute;
+    left: calc(50% + var(--x) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+    margin-left: calc(var(--w) * var(--u) / -2);
+    z-index: 6;
+}
+
+@media (max-width: 820px) {
+    .object {
+        --x: var(--mx);
+        --y: var(--my);
+        --r: var(--mr);
+        --w: var(--mw);
+    }
+}
+
+.object__drag {
+    cursor: grab;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.object.is-lifted .object__drag {
+    cursor: grabbing;
+}
+
+.object__tilt {
+    transform: rotate(calc(var(--r) * 1deg));
+}
+
+.object__body {
+    transform-style: preserve-3d;
+}
+
+.object__visual {
+    width: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+    filter:
+        drop-shadow(calc(8 * var(--u)) calc(14 * var(--u)) calc(9 * var(--u)) rgba(70, 48, 24, 0.3))
+        drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(40, 26, 12, 0.22));
+    transition: filter 0.45s var(--ease-out);
+}
+
+.object.is-lifted .object__visual {
+    filter:
+        drop-shadow(calc(22 * var(--u)) calc(34 * var(--u)) calc(20 * var(--u)) rgba(70, 48, 24, 0.24))
+        drop-shadow(0 calc(4 * var(--u)) calc(4 * var(--u)) rgba(40, 26, 12, 0.16));
+}
+
+.helmet {
+    aspect-ratio: 6 / 5;
+}
+
+.helmet canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+/* ==========================================================================
+   Letter (a travel flat-lay on the wooden table)
+   ========================================================================== */
+
+.letter {
+    /* stage height in design px; items near the bottom are pinned to the bottom edge */
+    --lh: 1060;
+
+    position: relative;
+    height: max(100vh, calc(var(--lh) * var(--u)));
+    overflow: hidden;
+    overflow: clip;
+    background-color: #EFE6D6;
+    /* CC0 "White Maple Veneer" by Poly Haven — see assets/textures/LICENSE.txt */
+    background-image:
+        linear-gradient(rgba(247, 244, 239, 0.1), rgba(247, 244, 239, 0.1)),
+        url("../assets/textures/wood-white-maple-1k.jpg");
+    background-size: auto, 1024px auto;
+}
+
+@media (max-width: 820px) {
+    .letter {
+        --lh: 960;
+    }
+}
+
+.letter__intro {
+    position: absolute;
+    top: calc(130 * var(--u));
+    left: 50%;
+    width: min(92vw, calc(900 * var(--u)));
+    transform: translateX(-50%);
+    text-align: center;
+    z-index: 6;
+    pointer-events: none;
+}
+
+@media (max-width: 820px) {
+    .letter__intro {
+        top: calc(110 * var(--u));
+    }
+}
+
+.letter__stage {
+    position: absolute;
+    inset: 0;
+}
+
+.letter__item {
+    position: absolute;
+}
+
+/* --- Bottom left: peonies ------------------------------------------------ */
+
+.letter__peony {
+    --w: 320;
+    left: max(calc(40 * var(--u)), 50% - calc(760 * var(--u)));
+    bottom: calc(26 * var(--u));
+    width: calc(var(--w) * var(--u));
+    z-index: 2;
+    pointer-events: none;
+}
+
+.letter__peony img {
+    width: 100%;
+    height: auto;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+@media (max-width: 820px) {
+    .letter__peony {
+        --w: 168;
+        left: calc(4 * var(--u));
+        bottom: calc(14 * var(--u));
+    }
+}
+
+/* --- Bottom right: the photostrip, tilted and hanging off the edge -------- */
+
+.letter__strip {
+    --h: 560;
+    right: max(calc(85 * var(--u)), 50% - calc(760 * var(--u)));
+    bottom: calc(-30 * var(--u));
+    width: calc(var(--h) * var(--u) * 632 / 1688);
+    z-index: 3;
+    pointer-events: none;
+}
+
+.letter__strip img {
+    width: 100%;
+    height: auto;
+    transform: rotate(40deg);
+    user-select: none;
+    -webkit-user-drag: none;
+    filter:
+        drop-shadow(calc(10 * var(--u)) calc(16 * var(--u)) calc(12 * var(--u)) rgba(70, 48, 24, 0.28))
+        drop-shadow(0 1px 2px rgba(40, 26, 12, 0.2));
+}
+
+@media (max-width: 820px) {
+    .letter__strip {
+        --h: 330;
+        right: calc(26 * var(--u));
+        bottom: calc(6 * var(--u));
+    }
+}
+
+/* --- Boarding pass, diagonal under the passport -------------------------- */
+
+/* Desktop: pokes out to the upper left, its stub tucked under the passport.
+   Phone: slides out from under the passport’s bottom right corner. */
+.letter__pass {
+    --w: 470;
+    --x: -300;      /* center, offset from the middle of the page */
+    --y: 403;       /* top */
+    --r: 12;
+    left: calc(50% + (var(--x) - var(--w) / 2) * var(--u));
+    top: calc(var(--y) * var(--u));
+    width: calc(var(--w) * var(--u));
+    font-size: calc(var(--w) * var(--u) / 30); /* the pass is 30em wide */
+    z-index: 1;
+    filter:
+        drop-shadow(calc(6 * var(--u)) calc(12 * var(--u)) calc(10 * var(--u)) rgba(70, 48, 24, 0.24))
+        drop-shadow(0 1px 1.5px rgba(40, 26, 12, 0.2));
+}
+
+@media (max-width: 820px) {
+    .letter__pass {
+        --w: 280;
+        --x: 22;
+        --y: 540;
+        --r: -12;
+    }
+}
+
+.bpass__defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.bpass {
+    --cut: 21.6em; /* where the stub tears off */
+    position: relative;
+    display: flex;
+    height: 12.4em;
+    transform: rotate(calc(var(--r) * 1deg));
+    border-radius: 0.55em;
+    color: var(--sx-ink);
+    background-color: var(--sx-paper);
+    background-image:
+        /* faint sparkles, like the stars printed on the real pass */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='90' height='70' viewBox='0 0 90 70'%3E%3Cg fill='%23B8A27A' fill-opacity='.16'%3E%3Cpath d='M20 8l1 5 5 1-5 1-1 5-1-5-5-1 5-1z'/%3E%3Cpath d='M66 40l.7 3.3 3.3.7-3.3.7-.7 3.3-.7-3.3-3.3-.7 3.3-.7z'/%3E%3C/g%3E%3C/svg%3E"),
+        linear-gradient(160deg, #FBFAF8 0%, var(--sx-paper) 45%, #E9E6E1 100%);
+    background-size: 5.6em auto, auto;
+    font-family: "Century Gothic", "Avenir Next", Futura, "Segoe UI", system-ui, sans-serif;
+    line-height: 1.1;
+    /* half-circle notches at the tear line */
+    -webkit-mask:
+        radial-gradient(circle 0.55em at var(--cut) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle 0.55em at var(--cut) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+    mask:
+        radial-gradient(circle 0.55em at var(--cut) 0, #0000 97%, #000) top / 100% 51% no-repeat,
+        radial-gradient(circle 0.55em at var(--cut) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
+}
+
+.bpass__main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: var(--cut);
+    flex: none;
+    border-right: 0.1em dashed rgba(65, 70, 75, 0.3);
+}
+
+.bpass__stub {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.bpass__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5em;
+    height: 2.5em;
+    margin: 0 0.9em;
+    /* copper-to-olive hairline, the two colors of the STARLUX mark */
+    border-bottom: 0.08em solid transparent;
+    border-image: linear-gradient(90deg, var(--sx-copper), var(--sx-olive) 60%, rgba(134, 117, 77, 0)) 1;
+}
+
+.bpass__head--stub {
+    justify-content: flex-start;
+    margin: 0 0.75em;
+}
+
+.bpass__logo {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+}
+
+.bpass__emblem {
+    width: 1.45em;
+    height: 1.17em;
+    flex: none;
+}
+
+.bpass__wordmark {
+    width: 5.4em;
+    height: 0.78em;
+    color: var(--sx-ink);
+}
+
+.bpass__doc {
+    font-weight: 700;
+    font-size: 0.48em;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--sx-copper);
+}
+
+.bpass__doc [lang] {
+    margin-right: 0.3em;
+    letter-spacing: 0.1em;
+}
+
+.bpass__body {
+    display: flex;
+    flex: 1;
+    gap: 0.7em;
+    padding: 0.6em 0.9em 0.55em;
+    min-height: 0;
+}
+
+.bpass__barcode {
+    display: block;
+    fill: var(--sx-ink);
+}
+
+.bpass__barcode--side {
+    width: 1.5em;
+    height: 100%;
+    flex: none;
+    opacity: 0.9;
+}
+
+.bpass__content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+}
+
+.bpass__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.bpass__label {
+    display: block;
+    font-weight: 700;
+    font-size: 0.4em;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--sx-mute);
+}
+
+.bpass__value {
+    display: block;
+    margin-top: 0.2em;
+    font-weight: 700;
+    font-size: 0.66em;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+}
+
+.bpass__value--sm {
+    font-size: 0.56em;
+}
+
+/* boarding zone, circled */
+.bpass__zone {
+    display: grid;
+    place-items: center;
+    width: 1.5em;
+    height: 1.5em;
+    border: 0.1em solid var(--sx-gold);
+    border-radius: 50%;
+    font-weight: 700;
+    font-size: 0.72em;
+    color: var(--sx-ink);
+}
+
+.bpass__flight {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6em;
+    margin-top: 0.35em;
+}
+
+.bpass__number {
+    font-weight: 700;
+    font-size: 1.6em;
+    line-height: 1;
+    letter-spacing: 0.02em;
+}
+
+.bpass__route {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    font-weight: 700;
+    font-size: 0.62em;
+    letter-spacing: 0.12em;
+    color: var(--sx-copper);
+}
+
+.bpass__route svg {
+    width: 1em;
+    height: 1em;
+    fill: var(--sx-olive);
+    transform: rotate(90deg);
+}
+
+/* gold-outlined panels, like GATE / BOARDING on the real pass */
+.bpass__box {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.6em;
+    margin-top: 0.5em;
+    padding: 0.45em 0.75em 0.4em;
+    border: 0.1em solid var(--sx-gold);
+    border-radius: 0.55em;
+    background: rgba(253, 248, 234, 0.85);
+}
+
+.bpass__big {
+    display: block;
+    margin-top: 0.1em;
+    font-weight: 700;
+    font-size: 1.12em;
+    line-height: 1.1;
+    white-space: nowrap;
+}
+
+.bpass__heart {
+    color: var(--sx-copper);
+}
+
+.bpass__big--sm {
+    font-size: 0.86em;
+    padding-top: 0.22em;
+}
+
+.bpass__note {
+    margin-top: auto;
+    font-size: 0.4em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--sx-mute);
+}
+
+.bpass__doodle {
+    position: absolute;
+    right: 2.5em;
+    top: 3.1em;
+    width: 5.2em;
+    height: 2.6em;
+    pointer-events: none;
+}
+
+.bpass__stub-flight {
+    font-weight: 700;
+    font-size: 0.66em;
+    letter-spacing: 0.06em;
+}
+
+.bpass__stub-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45em;
+    flex: 1;
+    padding: 0.6em 0.75em 0.6em;
+}
+
+.bpass__box--seat {
+    margin-top: auto;
+    padding: 0.4em 0.6em 0.35em;
+}
+
+.bpass__box--seat .bpass__big {
+    font-size: 1em;
+}
+
+/* --- The passport --------------------------------------------------------- */
+
+.letter__passport {
+    --w: 300;
+    left: calc(50% - var(--w) * var(--u) / 2);
+    top: calc(395 * var(--u));
+    width: calc(var(--w) * var(--u));
+    font-size: calc(var(--w) * var(--u) / 18.75); /* the passport is 18.75em wide */
+    z-index: 5;
+    filter:
+        drop-shadow(calc(8 * var(--u)) calc(16 * var(--u)) calc(14 * var(--u)) rgba(60, 34, 18, 0.3))
+        drop-shadow(0 calc(2 * var(--u)) calc(2 * var(--u)) rgba(40, 20, 10, 0.25));
+}
+
+@media (max-width: 820px) {
+    .letter__passport {
+        --w: 170;
+        top: calc(312 * var(--u));
+    }
+}
+
+.passport {
+    position: relative;
+    aspect-ratio: 300 / 426;
+    perspective: 70em;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.passport__book {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+}
+
+.passport__page,
+.passport__cover,
+.passport__face {
+    position: absolute;
+    inset: 0;
+}
+
+/* Back cover + the right-hand visa page (sits under the front cover) */
+.passport__page--visa {
+    border-radius: 0.2em 0.7em 0.7em 0.2em;
+    background: var(--maroon-deep);
+}
+
+.passport__cover {
+    transform-origin: 0 50%;
+    transform-style: preserve-3d;
+    cursor: pointer;
+    outline: none;
+}
+
+.passport__face {
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+    overflow: hidden;
+}
+
+.passport__cover:focus-visible .passport__face--front,
+.passport.is-open .passport__cover:focus-visible .passport__face--data {
+    outline: 2px solid var(--champagne);
+    outline-offset: 3px;
+}
+
+.passport__face--front {
+    border-radius: 0.2em 0.7em 0.7em 0.2em;
+    background-color: var(--maroon);
+    background-image:
+        /* leather grain */
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E"),
+        radial-gradient(120% 80% at 30% 15%, rgba(255, 190, 170, 0.14), transparent 60%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0) 6%, rgba(255, 255, 255, 0.05) 8%, transparent 14%),
+        linear-gradient(160deg, #7A2230, var(--maroon) 45%, #54121C);
+    box-shadow:
+        inset 0 0 0 0.08em rgba(255, 255, 255, 0.06),
+        inset -0.12em -0.12em 0.3em rgba(0, 0, 0, 0.25);
+}
+
+.passport__art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    /* debossed gold foil */
+    filter:
+        drop-shadow(0 -0.04em 0 rgba(0, 0, 0, 0.55))
+        drop-shadow(0 0.04em 0 rgba(255, 225, 170, 0.22));
+}
+
+.passport__word {
+    font-family: "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    font-size: 25px;
+    font-weight: 600;
+    letter-spacing: 5px;
+}
+
+/* Inside of the front cover: the data page */
+.passport__face--data {
+    transform: rotateY(180deg);
+    border-radius: 0.7em 0.2em 0.2em 0.7em;
+    background: var(--maroon-deep);
+    cursor: pointer;
+}
+
+/* Paper inside the covers (a thin maroon edge of cover shows around it) */
+.passport__paper {
+    position: absolute;
+    inset: 0.28em 0.28em 0.28em 0;
+    border-radius: 0 0.5em 0.5em 0;
+    overflow: hidden;
+    color: #3A2C33;
+    background-color: #F6EEE8;
+    background-image:
+        linear-gradient(90deg, rgba(60, 20, 20, 0.2), rgba(60, 20, 20, 0) 1.2em),
+        repeating-radial-gradient(circle at 110% 105%, transparent 0 0.62em, rgba(170, 70, 95, 0.09) 0.62em 0.68em),
+        repeating-radial-gradient(circle at -10% -5%, transparent 0 0.7em, rgba(40, 110, 120, 0.08) 0.7em 0.76em),
+        linear-gradient(170deg, #FBF4EF, #F1E4E0);
+}
+
+.passport__face--data .passport__paper {
+    inset: 0.28em 0 0.28em 0.28em;
+    border-radius: 0.5em 0 0 0.5em;
+    background-image:
+        linear-gradient(270deg, rgba(60, 20, 20, 0.2), rgba(60, 20, 20, 0) 1.2em),
+        repeating-radial-gradient(circle at 50% 120%, transparent 0 0.62em, rgba(40, 110, 120, 0.08) 0.62em 0.68em),
+        linear-gradient(170deg, #F5F1EA, #E8EEE9);
+}
+
+.passport__micro,
+.passport__pageno {
+    position: absolute;
+    font-size: 0.42em;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    color: rgba(106, 26, 37, 0.55);
+}
+
+.passport__micro {
+    top: 1.6em;
+    left: 0;
+    right: 0;
+    text-align: center;
+}
+
+.passport__pageno {
+    bottom: 1.4em;
+    right: 2em;
+    letter-spacing: 0.05em;
+}
+
+/* The tucked letter (an envelope with a wax heart) */
+.passport__letter {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12.6em;
+    height: 8.4em;
+    margin: -3.6em 0 0 -6.3em;
+    padding: 0;
+    border: 0;
+    border-radius: 0.25em;
+    font: inherit;
+    color: var(--cocoa);
+    background:
+        linear-gradient(160deg, rgba(255, 255, 255, 0.7), transparent 50%),
+        #F4ECDD;
+    box-shadow:
+        0 0.35em 0.8em rgba(60, 34, 18, 0.22),
+        0 0.05em 0.15em rgba(60, 34, 18, 0.2);
+    transform: rotate(-5deg);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.passport__letter-flap {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 58%;
+    background: linear-gradient(180deg, #EADFCB, #E3D5BD);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    filter: drop-shadow(0 0.1em 0.1em rgba(60, 34, 18, 0.15));
+}
+
+/* wax seal on the tip of the flap */
+.passport__letter::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    width: 1.9em;
+    height: 1.9em;
+    margin: -1.1em 0 0 -0.95em;
+    box-shadow: 0 0.08em 0.2em rgba(60, 20, 20, 0.35);
+    border-radius: 50%;
+    background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23F3DFA8' fill-opacity='.85' d='M16 25s-8-5-8-10.8a4.3 4.3 0 0 1 8-2.4 4.3 4.3 0 0 1 8 2.4C24 20 16 25 16 25z'/%3E%3C/svg%3E") center / 62% no-repeat,
+        radial-gradient(circle at 35% 30%, #A8384A, #7A1F2B 60%, #5E1520);
+}
+
+.passport__letter-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0.55em;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: 1.35em;
+    line-height: 1;
+    text-align: center;
+    color: var(--cocoa);
+}
+
+.passport__letter:focus-visible {
+    outline: 2px solid var(--bronze);
+    outline-offset: 3px;
+}
+
+/* Data page contents */
+.passport__data-head {
+    display: flex;
+    justify-content: space-between;
+    padding: 1.2em 1.1em 0;
+    font-size: 0.4em;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: rgba(106, 26, 37, 0.7);
+}
+
+.passport__data {
+    display: flex;
+    gap: 0.9em;
+    padding: 1em 0.9em 0;
+}
+
+.passport__photo {
+    flex: none;
+    width: 5.4em;
+    height: 7em;
+    overflow: hidden;
+    border-radius: 0.15em;
+    background: var(--stone);
+}
+
+.passport__photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 52% 42%;
+    filter: grayscale(0.25) sepia(0.15) contrast(1.05);
+}
+
+.passport__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45em 0.8em;
+    margin: 0;
+    min-width: 0;
+}
+
+.passport__fields > div {
+    min-width: 0;
+}
+
+.passport__fields .is-wide {
+    flex-basis: 100%;
+}
+
+.passport__fields dt {
+    font-size: 0.36em;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #7F7078;
+}
+
+.passport__fields dd {
+    margin: 0.05em 0 0;
+    font-size: 0.66em;
+    font-weight: 700;
+    color: #2E2328;
+    white-space: nowrap;
+}
+
+.passport__mrz {
+    position: absolute;
+    left: 0.9em;
+    right: 0.9em;
+    bottom: 1.1em;
+    overflow: hidden;
+    font-family: "OCR-B", "OCR B", Consolas, "Courier New", monospace;
+    font-size: 0.5em;
+    line-height: 1.5;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    color: #2E2328;
+}
+
+/* --- Ink stamps (in the passport and on the letter) ----------------------- */
+
+.stamp {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.15;
+    text-align: center;
+    mix-blend-mode: multiply;
+    pointer-events: none;
+    user-select: none;
+}
+
+.stamp--round {
+    width: 7.4em;
+    height: 7.4em;
+    white-space: nowrap;
+    border-radius: 50%;
+    border: 0.14em solid currentColor;
+    box-shadow: inset 0 0 0 0.3em transparent, inset 0 0 0 0.38em currentColor;
+    color: rgba(122, 31, 43, 0.62);
+    font-size: 0.62em;
+    letter-spacing: 0.08em;
+    transform: rotate(-14deg);
+}
+
+.stamp--round strong {
+    font-size: 1.6em;
+    line-height: 1.05;
+    letter-spacing: 0.04em;
+}
+
+.stamp--round span {
+    font-size: 0.8em;
+    letter-spacing: 0.04em;
+}
+
+.stamp--rect {
+    padding: 0.5em 0.9em;
+    border: 0.18em double currentColor;
+    border-width: 0.32em;
+    border-radius: 0.3em;
+    color: rgba(28, 88, 122, 0.6);
+    font-size: 0.6em;
+    letter-spacing: 0.1em;
+    transform: rotate(9deg);
+}
+
+.stamp--rect strong {
+    font-size: 1.45em;
+    letter-spacing: 0.12em;
+}
+
+.stamp--rect span {
+    font-family: var(--font-hand);
+    font-size: 1.5em;
+    text-transform: none;
+    letter-spacing: 0.02em;
+}
+
+.passport__page .stamp--round {
+    top: 2.6em;
+    left: 1.6em;
+}
+
+.passport__page .stamp--rect {
+    right: 1.4em;
+    bottom: 2.6em;
+}
+
+/* ==========================================================================
+   The letter, opened out of the passport (a visa page)
+   ========================================================================== */
+
+html.is-reading {
+    overflow: hidden;
+    scrollbar-gutter: stable; /* no layout jump when the scrollbar goes away */
+}
+
+.reader {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+}
+
+.reader[hidden] {
+    display: none;
+}
+
+.reader__backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(28, 22, 20, 0.66);
+}
+
+.reader__scroll {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 76px 16px 56px;
+}
+
+.visa {
+    position: relative;
+    width: min(620px, 100%);
+    margin: auto;
+    padding: clamp(28px, 5vw, 52px) clamp(22px, 5.5vw, 58px) clamp(30px, 5vw, 48px);
+    border-radius: 6px;
+    color: var(--cocoa);
+    background-color: #F7EFE8;
+    background-image:
+        radial-gradient(120% 70% at 80% 0%, rgba(255, 255, 255, 0.65), transparent 60%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cg fill='none' stroke='%237A1F2B' stroke-opacity='.05' stroke-width='.5'%3E%3Ccircle cx='50' cy='50' r='12'/%3E%3Cpath d='M50 30v-12M50 70v12M30 50H18M70 50h12M36 36l-8-8M64 64l8 8M64 36l8-8M36 64l-8 8'/%3E%3C/g%3E%3C/svg%3E") 50% 55% / 70% auto no-repeat,
+        repeating-radial-gradient(circle at 115% 110%, transparent 0 13px, rgba(170, 70, 95, 0.07) 13px 14px),
+        repeating-radial-gradient(circle at -15% -10%, transparent 0 15px, rgba(40, 110, 120, 0.06) 15px 16px),
+        linear-gradient(170deg, #FBF5F0, #F2E6E1);
+    box-shadow:
+        0 0 0 6px var(--maroon-deep),
+        0 30px 70px rgba(20, 8, 6, 0.4),
+        0 8px 18px rgba(20, 8, 6, 0.2);
+}
+
+.visa__head {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 clamp(18px, 3vw, 26px);
+    padding-bottom: 10px;
+    border-bottom: 1px solid rgba(122, 31, 43, 0.18);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    color: rgba(122, 31, 43, 0.6);
+}
+
+.visa__head span:nth-child(2) {
+    text-align: center;
+}
+
+@media (max-width: 520px) {
+    .visa__head span:nth-child(2) {
+        display: none;
+    }
+}
+
+.visa__label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--bronze);
+}
+
+.visa__title {
+    margin: 0.2em 0 0;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: clamp(2.3rem, 5vw, 3.2rem);
+    line-height: 1.05;
+    color: var(--deep-night);
+}
+
+/* Ruled only behind the writing, one rule per line of text */
+.visa__body {
+    --rule: 2.1rem;
+    position: relative;
+    margin-top: 0.6rem;
+    background-image: repeating-linear-gradient(
+        180deg,
+        transparent 0 calc(var(--rule) - 1px),
+        rgba(122, 31, 43, 0.16) calc(var(--rule) - 1px) var(--rule)
+    );
+    background-position: 0 -0.35rem;
+}
+
+.visa__body p {
+    font-family: var(--font-hand);
+    font-weight: 500;
+    font-size: clamp(1.3rem, 2.4vw, 1.5rem);
+    line-height: var(--rule);
+    text-indent: 1.4em;
+}
+
+.visa__sign {
+    position: relative;
+    margin-top: 1.1em;
+    font-family: var(--font-hand);
+    font-weight: 700;
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    line-height: 1.1;
+    text-align: right;
+    color: var(--deep-night);
+}
+
+.visa__stamp--a {
+    top: clamp(58px, 9vw, 84px);
+    right: clamp(16px, 5vw, 52px);
+    font-size: clamp(0.62rem, 1.6vw, 0.78rem);
+}
+
+.visa__stamp--b {
+    left: clamp(18px, 5vw, 52px);
+    bottom: clamp(26px, 4.5vw, 44px);
+    font-size: clamp(0.62rem, 1.5vw, 0.74rem);
+    transform: rotate(-7deg);
+}
+
+.reader__close {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    border-radius: 50%;
+    color: var(--deep-night);
+    background: rgba(247, 244, 239, 0.86);
+    box-shadow: 0 10px 30px rgba(20, 8, 6, 0.25);
+    cursor: pointer;
+    transition: background-color 0.3s, transform 0.3s var(--ease-out);
+}
+
+.reader__close:hover {
+    background: var(--ivory);
+    transform: rotate(90deg);
+}
+
+.reader__close svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ==========================================================================
+   Window light overlay
+   ========================================================================== */
+
+.sunlight {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 900;
+    pointer-events: none;
+    mix-blend-mode: multiply;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+}
+
+.sunlight.is-on {
+    opacity: 1;
+}
